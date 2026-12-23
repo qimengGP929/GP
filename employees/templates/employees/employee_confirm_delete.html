@@ -1,0 +1,15 @@
+{% extends "employees/base.html" %}
+{% block title %}删除员工{% endblock %}
+{% block content %}
+<section class="panel confirm-panel">
+  <span class="confirm-icon">!</span>
+  <p class="eyebrow">员工档案 / 删除确认</p>
+  <h1>确定删除这份档案？</h1>
+  <p class="muted">即将删除 <strong>{{ object.full_name }}</strong>（工号 {{ object.employee_no }}）。此操作无法撤销。</p>
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <a class="button secondary" href="{% url 'employees:list' %}">返回</a>
+    <button class="button danger" type="submit">确认删除</button>
+  </form>
+</section>
+{% endblock %}

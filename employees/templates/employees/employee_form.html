@@ -1,0 +1,29 @@
+{% extends "employees/base.html" %}
+{% block title %}{% if object %}编辑档案{% else %}新增员工{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading compact">
+  <div>
+    <p class="eyebrow"><a href="{% url 'employees:list' %}">员工档案</a> / {% if object %}编辑{% else %}新增{% endif %}</p>
+    <h1>{% if object %}编辑员工档案{% else %}新增员工{% endif %}</h1>
+    <p class="muted">仅收集员工管理所需的基础信息。</p>
+  </div>
+</div>
+<section class="panel form-panel">
+  <form method="post" class="employee-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div class="form-field {% if field.errors %}has-error{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required">*</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+        {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <a class="button secondary" href="{% url 'employees:list' %}">取消</a>
+      <button class="button primary" type="submit">保存档案</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

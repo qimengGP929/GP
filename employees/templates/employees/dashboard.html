@@ -1,0 +1,46 @@
+{% extends "employees/base.html" %}
+{% block title %}工作概览{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">工作台 / 概览</p>
+    <h1>员工概览</h1>
+    <p class="muted">集中查看员工档案与组织概况。</p>
+  </div>
+  {% if perms.employees.add_employee %}
+    <a class="button primary" href="{% url 'employees:create' %}">＋ 新增员工</a>
+  {% endif %}
+</div>
+<section class="stats-grid" aria-label="员工统计">
+  <article class="stat-card"><span>员工总数</span><strong>{{ employee_count }}</strong><small>全部档案</small></article>
+  <article class="stat-card"><span>在职员工</span><strong>{{ active_count }}</strong><small>当前在职</small></article>
+  <article class="stat-card"><span>部门数量</span><strong>{{ department_count }}</strong><small>已建立部门</small></article>
+</section>
+<section class="panel">
+  <div class="section-heading">
+    <div><h2>最近添加</h2><p class="muted">最新创建的员工档案</p></div>
+    <a class="text-link" href="{% url 'employees:list' %}">查看全部 →</a>
+  </div>
+  {% if recent_employees %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>员工</th><th>工号</th><th>部门</th><th>职位</th><th>入职日期</th><th>状态</th></tr></thead>
+        <tbody>
+          {% for employee in recent_employees %}
+            <tr>
+              <td><strong>{{ employee.full_name }}</strong></td>
+              <td class="mono">{{ employee.employee_no }}</td>
+              <td>{{ employee.department.name }}</td>
+              <td>{{ employee.position }}</td>
+              <td>{{ employee.hire_date|date:"Y-m-d" }}</td>
+              <td><span class="status status-{{ employee.status }}">{{ employee.get_status_display }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><span class="empty-icon">◎</span><strong>还没有员工档案</strong><p>添加第一位员工，开始建立团队目录。</p></div>
+  {% endif %}
+</section>
+{% endblock %}

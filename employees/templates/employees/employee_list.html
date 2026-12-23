@@ -1,0 +1,79 @@
+{% extends "employees/base.html" %}
+{% block title %}员工档案{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">员工管理 / 人员目录</p>
+    <h1>员工档案</h1>
+    <p class="muted">维护员工基础信息，按姓名、工号或部门快速查找。</p>
+  </div>
+  {% if perms.employees.add_employee %}
+    <a class="button primary" href="{% url 'employees:create' %}">＋ 新增员工</a>
+  {% endif %}
+</div>
+<section class="panel">
+  <form method="get" class="filter-form">
+    <label class="search-field">
+      <span class="sr-only">搜索员工</span>
+      <input type="search" name="q" value="{{ q }}" placeholder="搜索姓名、工号、职位或部门">
+    </label>
+    <label>
+      <span class="sr-only">筛选部门</span>
+      <select name="department">
+        <option value="">全部部门</option>
+        {% for department in departments %}
+          <option value="{{ department.pk }}" {% if selected_department == department.pk|stringformat:"s" %}selected{% endif %}>{{ department.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span class="sr-only">筛选状态</span>
+      <select name="status">
+        <option value="">全部状态</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="button secondary" type="submit">筛选</button>
+    {% if q or selected_department or selected_status %}<a class="clear-link" href="{% url 'employees:list' %}">清除</a>{% endif %}
+  </form>
+  <div class="list-meta">共 {{ page_obj.paginator.count }} 条档案</div>
+  {% if employees %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>员工</th><th>工号</th><th>部门 / 职位</th><th>联系方式</th><th>入职日期</th><th>状态</th><th><span class="sr-only">操作</span></th></tr></thead>
+        <tbody>
+          {% for employee in employees %}
+            <tr>
+              <td><strong>{{ employee.full_name }}</strong></td>
+              <td class="mono">{{ employee.employee_no }}</td>
+              <td><strong>{{ employee.department.name }}</strong><small class="cell-subtitle">{{ employee.position }}</small></td>
+              <td>
+                {% if employee.work_email %}<span class="contact-line">{{ employee.work_email }}</span>{% endif %}
+                {% if employee.phone %}<span class="contact-line">{{ employee.phone }}</span>{% endif %}
+                {% if not employee.phone and not employee.work_email %}<span class="muted">—</span>{% endif %}
+              </td>
+              <td>{{ employee.hire_date|date:"Y-m-d" }}</td>
+              <td><span class="status status-{{ employee.status }}">{{ employee.get_status_display }}</span></td>
+              <td class="row-actions">
+                {% if perms.employees.change_employee %}<a href="{% url 'employees:edit' employee.pk %}">编辑</a>{% endif %}
+                {% if perms.employees.delete_employee %}<a class="danger-link" href="{% url 'employees:delete' employee.pk %}">删除</a>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if is_paginated %}
+      <nav class="pagination" aria-label="分页">
+        {% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&department={{ selected_department|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.previous_page_number }}">← 上一页</a>{% else %}<span class="disabled">← 上一页</span>{% endif %}
+        <span>第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</span>
+        {% if page_obj.has_next %}<a href="?q={{ q|urlencode }}&department={{ selected_department|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.next_page_number }}">下一页 →</a>{% else %}<span class="disabled">下一页 →</span>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state"><span class="empty-icon">⌕</span><strong>没有找到匹配的员工</strong><p>试试调整搜索条件，或新增员工档案。</p></div>
+  {% endif %}
+</section>
+{% endblock %}
